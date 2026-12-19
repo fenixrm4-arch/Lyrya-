@@ -1,2 +1,2 @@
 # Lyrya-
-Assistente de campo em rRefrigeração e ar Condicionado 
+Assistente Inteligente de Refrigeração e Climatização. 

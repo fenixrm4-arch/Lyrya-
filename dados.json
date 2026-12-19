@@ -1,0 +1,96 @@
+{
+  "erros": [
+    {
+      "marca": "LG",
+      "modelo": "Dual Inverter (S3-Q)",
+      "codigo": "CH05",
+      "descricao": "Erro de comunicação entre unidade interna (evaporadora) e externa (condensadora)",
+      "causa": "Cabo de sinal (3) rompido, invertido, oxidação nos bornes ou placa externa sem alimentação",
+      "acoes": [
+        "Conferir continuidade e sequência dos fios L, N e Sinal (3) entre evaporadora e condensadora.",
+        "Medir tensão alternada entre N e Sinal (3) buscando oscilação característica de comunicação.",
+        "Verificar se a placa da condensadora está recebendo 220V e se os fusíveis estão íntegros."
+      ]
+    },
+    {
+      "marca": "Springer Midea",
+      "modelo": "Xtreme Save / AirVolution",
+      "codigo": "E1",
+      "descricao": "Falha de comunicação entre evaporadora e condensadora",
+      "causa": "Interligação incorreta, ruído elétrico ou placa inversora sem resposta",
+      "acoes": [
+        "Desligar o disjuntor por 3 minutos e religar para teste de reset.",
+        "Conferir aperto dos bornes S, N e L nas duas unidades.",
+        "Testar se há curto ou fuga no cabo de interligação."
+      ]
+    },
+    {
+      "marca": "Daikin",
+      "modelo": "Split Inverter FTK / FTV",
+      "codigo": "U4",
+      "descricao": "Falha de transmissão entre unidade interna e externa",
+      "causa": "Fiação de comando com mau contato ou defeito em placa eletrônica",
+      "acoes": [
+        "Verificar emendas e terminais do cabo de interligação.",
+        "Checar tensão de alimentação na condensadora.",
+        "Inspecionar LEDs de diagnóstico na placa externa."
+      ]
+    },
+    {
+      "marca": "Gree",
+      "modelo": "G-Top Inverter",
+      "codigo": "E6",
+      "descricao": "Falha de comunicação",
+      "causa": "Problema no cabo de sinal ou falha na placa principal da evaporadora/condensadora",
+      "acoes": [
+        "Conferir ordem dos cabos nos bornes 1(N), 2(L) e 3(S).",
+        "Medir tensão entre N e S para validar pulso de comunicação."
+      ]
+    }
+  ],
+  "ftd": [
+    {
+      "marca": "LG",
+      "modelo": "Dual Inverter Voice",
+      "tipo": "Split Hi-Wall",
+      "capacidade": "9.000 a 24.000 BTUs",
+      "gas": "R32",
+      "referencia": "Validar etiqueta da condensadora; trabalhar sempre com balança na carga de gás.",
+      "notas": "Utilizar apenas bomba de vácuo e vacuômetro digital antes da liberação/carga."
+    },
+    {
+      "marca": "Springer Midea",
+      "modelo": "Cassete / Piso-Teto",
+      "tipo": "Cassete (K7) / Piso-Teto",
+      "capacidade": "18.000 a 60.000 BTUs",
+      "gas": "R410A",
+      "referencia": "Recarga exclusivamente em fase líquida e por massa (gramas).",
+      "notas": "Confirmar drenagem e nível da bomba de condensado em modelos K7."
+    }
+  ],
+  "checklists": {
+    "preventiva_split": [
+      "Desligar disjuntor e conferir tensão da rede",
+      "Limpar filtros de ar e serpentina da evaporadora",
+      "Desobstruir e testar bandeja e mangueira de dreno",
+      "Lavar serpentina da condensadora (sem dobrar aletas)",
+      "Reapertar bornes elétricos (interno e externo)",
+      "Medir corrente de trabalho (A) e delta T na saída de ar"
+    ],
+    "preventiva_k7": [
+      "Desligar disjuntor geral da máquina",
+      "Remover e higienizar grelha e filtros do Cassete",
+      "Testar bomba de dreno e chave boia de nível",
+      "Higienizar serpentina e turbina/hélice",
+      "Inspecionar condensadora e reapertar conexões elétricas",
+      "Conferir corrente, superaquecimento e rendimento"
+    ],
+    "corretiva_basica": [
+      "Confirmar marca, modelo e código de erro exato",
+      "Testar tensão de entrada no disjuntor e nos bornes",
+      "Verificar continuidade do cabo de comunicação",
+      "Conferir estado visual da placa eletrônica (oxidação/capacitores)",
+      "Avaliar necessidade de medição de sensores NTC/PTC"
+    ]
+  }
+}

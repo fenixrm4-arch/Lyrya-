@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>Lyrya — Assistente de Campo | Klima Pro</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="avatar" aria-hidden="true">L</div>
+      <div>
+        <h1>Lyrya</h1>
+        <p class="subtitle">Assistente Técnica • Klima Pro</p>
+      </div>
+    </div>
+    <span id="status-badge" class="badge online">Offline-ready</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="erros" role="tab">Erros</button>
+    <button class="tab" data-tab="ftd" role="tab">FTD</button>
+    <button class="tab" data-tab="checklist" role="tab">Checklist</button>
+    <button class="tab" data-tab="chat" role="tab">Lyrya</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: ERROS POR MARCA/MODELO -->
+    <section id="tab-erros" class="panel active">
+      <div class="card">
+        <h2>Consulta de Código de Erro</h2>
+        <p class="hint">Selecione a marca e o modelo exato para evitar diagnósticos genéricos.</p>
+        <div class="form-grid">
+          <label>
+            Fabricante
+            <select id="select-marca">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <label>
+            Modelo / Linha
+            <select id="select-modelo">
+              <option value="">Todos</option>
+            </select>
+          </label>
+          <label>
+            Código de Erro
+            <input id="input-codigo" type="text" placeholder="Ex: CH05, E1, EC..." autocomplete="off" />
+          </label>
+        </div>
+      </div>
+      <div id="lista-erros" class="stack"></div>
+    </section>
+
+    <!-- TAB 2: FTD (FICHA TÉCNICA DE DIAGNÓSTICO) -->
+    <section id="tab-ftd" class="panel">
+      <div class="card">
+        <h2>Fichas Técnicas (FTD)</h2>
+        <p class="hint">Dados estruturados em <code>./dados.json</code> — fácil de expandir direto no celular.</p>
+        <input id="input-ftd-busca" type="text" placeholder="Buscar por marca, gás (R32, R410A) ou tipo..." />
+      </div>
+      <div id="lista-ftd" class="stack"></div>
+    </section>
+
+    <!-- TAB 3: CHECKLIST -->
+    <section id="tab-checklist" class="panel">
+      <div class="card">
+        <h2>Checklist de Manutenção</h2>
+        <div class="row-between">
+          <select id="select-checklist-tipo">
+            <option value="preventiva_split">Preventiva — Split Hi-Wall</option>
+            <option value="preventiva_k7">Preventiva — Cassete (K7) / Piso-Teto</option>
+            <option value="corretiva_basica">Corretiva — Verificação Elétrica/Gás</option>
+          </select>
+          <button id="btn-reset-checklist" class="btn-ghost" type="button">Limpar</button>
+        </div>
+        <div class="progress-wrap">
+          <div id="checklist-progress-bar" class="progress-bar"></div>
+        </div>
+        <small id="checklist-progress-text" class="hint">0% concluído</small>
+      </div>
+      <div id="lista-checklist" class="card stack-tight"></div>
+    </section>
+
+    <!-- TAB 4: CHAT COM A LYRYA -->
+    <section id="tab-chat" class="panel">
+      <div class="card chat-box">
+        <div id="chat-messages" class="chat-messages"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" placeholder="Ex: CH05 LG ou checklist K7..." autocomplete="off" />
+          <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

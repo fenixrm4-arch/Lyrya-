@@ -2,101 +2,143 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0ea5e9" />
-  <title>Lyrya — Assistente de Campo | Klima Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101d35" />
+  <meta name="description" content="LYRYA — Assistente técnica de climatização e refrigeração." />
+  <title>LYRYA | Assistente Técnica</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="avatar" aria-hidden="true">L</div>
-      <div>
-        <h1>Lyrya</h1>
-        <p class="subtitle">Assistente Técnica • Klima Pro</p>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span>L</span></div>
+        <div class="brand-copy">
+          <p class="eyebrow">ASSISTENTE TÉCNICA</p>
+          <h1>LYRYA</h1>
+        </div>
       </div>
-    </div>
-    <span id="status-badge" class="badge online">Offline-ready</span>
-  </header>
+      <div class="header-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-badge" class="badge online">Pronta para uso</span>
+      </div>
+    </header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab active" data-tab="erros" role="tab">Erros</button>
-    <button class="tab" data-tab="ftd" role="tab">FTD</button>
-    <button class="tab" data-tab="checklist" role="tab">Checklist</button>
-    <button class="tab" data-tab="chat" role="tab">Lyrya</button>
-  </nav>
+    <main class="app-main">
+      <section class="welcome-strip" aria-label="Boas-vindas">
+        <div>
+          <p class="welcome-kicker">SEU APOIO EM CAMPO</p>
+          <h2>Olá! Como posso ajudar?</h2>
+          <p>Consulte falhas, fichas técnicas e procedimentos.</p>
+        </div>
+        <div class="welcome-symbol" aria-hidden="true">❄</div>
+      </section>
 
-  <main class="container">
-    <!-- TAB 1: ERROS POR MARCA/MODELO -->
-    <section id="tab-erros" class="panel active">
-      <div class="card">
-        <h2>Consulta de Código de Erro</h2>
-        <p class="hint">Selecione a marca e o modelo exato para evitar diagnósticos genéricos.</p>
-        <div class="form-grid">
-          <label>
-            Fabricante
-            <select id="select-marca">
-              <option value="">Todos</option>
+      <nav class="tabs app-navigation" role="tablist" aria-label="Navegação principal">
+        <button class="tab active" data-tab="erros" role="tab" aria-selected="true" type="button">
+          <span class="nav-icon" aria-hidden="true">⌕</span><span>Erros</span>
+        </button>
+        <button class="tab" data-tab="ftd" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Fichas</span>
+        </button>
+        <button class="tab" data-tab="checklist" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">☑</span><span>Checklist</span>
+        </button>
+        <button class="tab" data-tab="chat" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">✦</span><span>LYRYA</span>
+        </button>
+      </nav>
+
+      <section id="tab-erros" class="panel active" aria-labelledby="heading-erros">
+        <div class="section-heading">
+          <p class="section-kicker">CONSULTA TÉCNICA</p>
+          <h2 id="heading-erros">Códigos de erro</h2>
+          <p>Encontre informações por fabricante, modelo ou código.</p>
+        </div>
+        <div class="card">
+          <div class="form-grid">
+            <label>
+              Fabricante
+              <select id="select-marca">
+                <option value="">Todos os fabricantes</option>
+              </select>
+            </label>
+            <label>
+              Modelo / Linha
+              <select id="select-modelo">
+                <option value="">Todos os modelos</option>
+              </select>
+            </label>
+            <label>
+              Código ou descrição
+              <input id="input-codigo" type="search" placeholder="Ex.: CH05, E1, EC..." autocomplete="off" />
+            </label>
+          </div>
+        </div>
+        <div id="lista-erros" class="stack results-list" aria-live="polite"></div>
+      </section>
+
+      <section id="tab-ftd" class="panel" aria-labelledby="heading-ftd">
+        <div class="section-heading">
+          <p class="section-kicker">BASE DE CONHECIMENTO</p>
+          <h2 id="heading-ftd">Fichas técnicas</h2>
+          <p>Consulte dados de equipamentos e referências de campo.</p>
+        </div>
+        <div class="card">
+          <label class="search-label" for="input-ftd-busca">Pesquisar ficha técnica</label>
+          <input id="input-ftd-busca" type="search" placeholder="Marca, modelo, gás ou tipo..." />
+        </div>
+        <div id="lista-ftd" class="stack results-list" aria-live="polite"></div>
+      </section>
+
+      <section id="tab-checklist" class="panel" aria-labelledby="heading-checklist">
+        <div class="section-heading">
+          <p class="section-kicker">ROTINAS DE SERVIÇO</p>
+          <h2 id="heading-checklist">Checklist técnico</h2>
+          <p>Acompanhe cada etapa e registre seu progresso neste aparelho.</p>
+        </div>
+        <div class="card">
+          <label class="search-label" for="select-checklist-tipo">Tipo de procedimento</label>
+          <div class="row-between">
+            <select id="select-checklist-tipo">
+              <option value="preventiva_split">Preventiva — Split Hi-Wall</option>
+              <option value="preventiva_k7">Preventiva — Cassete (K7) / Piso-Teto</option>
+              <option value="corretiva_basica">Corretiva — Verificação Elétrica/Gás</option>
             </select>
-          </label>
-          <label>
-            Modelo / Linha
-            <select id="select-modelo">
-              <option value="">Todos</option>
-            </select>
-          </label>
-          <label>
-            Código de Erro
-            <input id="input-codigo" type="text" placeholder="Ex: CH05, E1, EC..." autocomplete="off" />
-          </label>
+            <button id="btn-reset-checklist" class="btn-ghost" type="button">Limpar</button>
+          </div>
+          <div class="progress-caption">
+            <span>Progresso</span>
+            <small id="checklist-progress-text" class="hint">0% concluído</small>
+          </div>
+          <div class="progress-wrap">
+            <div id="checklist-progress-bar" class="progress-bar"></div>
+          </div>
         </div>
-      </div>
-      <div id="lista-erros" class="stack"></div>
-    </section>
+        <div id="lista-checklist" class="card stack-tight"></div>
+      </section>
 
-    <!-- TAB 2: FTD (FICHA TÉCNICA DE DIAGNÓSTICO) -->
-    <section id="tab-ftd" class="panel">
-      <div class="card">
-        <h2>Fichas Técnicas (FTD)</h2>
-        <p class="hint">Dados estruturados em <code>./dados.json</code> — fácil de expandir direto no celular.</p>
-        <input id="input-ftd-busca" type="text" placeholder="Buscar por marca, gás (R32, R410A) ou tipo..." />
-      </div>
-      <div id="lista-ftd" class="stack"></div>
-    </section>
-
-    <!-- TAB 3: CHECKLIST -->
-    <section id="tab-checklist" class="panel">
-      <div class="card">
-        <h2>Checklist de Manutenção</h2>
-        <div class="row-between">
-          <select id="select-checklist-tipo">
-            <option value="preventiva_split">Preventiva — Split Hi-Wall</option>
-            <option value="preventiva_k7">Preventiva — Cassete (K7) / Piso-Teto</option>
-            <option value="corretiva_basica">Corretiva — Verificação Elétrica/Gás</option>
-          </select>
-          <button id="btn-reset-checklist" class="btn-ghost" type="button">Limpar</button>
+      <section id="tab-chat" class="panel" aria-labelledby="heading-chat">
+        <div class="section-heading">
+          <p class="section-kicker">ASSISTENTE LYRYA</p>
+          <h2 id="heading-chat">Vamos conversar</h2>
+          <p>Digite um código, fabricante ou dúvida sobre os dados disponíveis.</p>
         </div>
-        <div class="progress-wrap">
-          <div id="checklist-progress-bar" class="progress-bar"></div>
+        <div class="card chat-box">
+          <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" placeholder="Escreva sua pergunta..." autocomplete="off" />
+            <button type="submit" class="btn-primary" aria-label="Enviar mensagem">Enviar</button>
+          </form>
         </div>
-        <small id="checklist-progress-text" class="hint">0% concluído</small>
-      </div>
-      <div id="lista-checklist" class="card stack-tight"></div>
-    </section>
+      </section>
 
-    <!-- TAB 4: CHAT COM A LYRYA -->
-    <section id="tab-chat" class="panel">
-      <div class="card chat-box">
-        <div id="chat-messages" class="chat-messages"></div>
-        <form id="chat-form" class="chat-form">
-          <input id="chat-input" type="text" placeholder="Ex: CH05 LG ou checklist K7..." autocomplete="off" />
-          <button type="submit" class="btn-primary">Enviar</button>
-        </form>
-      </div>
-    </section>
-  </main>
-
+      <footer class="app-footer">
+        <span>LYRYA</span><span>Conhecimento técnico em suas mãos</span>
+      </footer>
+    </main>
+  </div>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -21,10 +21,16 @@ function configurarAbas() {
   const tabs = document.querySelectorAll(".tab");
   tabs.forEach((btn) => {
     btn.addEventListener("click", () => {
-      tabs.forEach((b) => b.classList.remove("active"));
+      tabs.forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      const panel = document.getElementById("tab-" + btn.dataset.tab);
+      if (panel) panel.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 }
@@ -35,8 +41,9 @@ async function carregarDados() {
     if (!res.ok) throw new Error("Falha ao ler dados.json");
     DB = await res.json();
   } catch (err) {
-    document.getElementById("lista-erros").innerHTML =
-      `<div class="card"><p class="hint">Erro ao carregar <code>./dados.json</code>: ${err.message}</p></div>`;
+    const lista = document.getElementById("lista-erros");
+    if (lista) lista.innerHTML =
+      `<div class="card"><p class="hint">Não foi possível carregar a base local (dados.json). Verifique se o arquivo está na raiz do repositório.</p></div>`;
   }
 }
 
@@ -55,7 +62,7 @@ function preencherFiltros() {
 
   function atualizarModelos() {
     const m = selectMarca.value;
-    selectModelo.innerHTML = `<option value="">Todos</option>`;
+    selectModelo.innerHTML = `<option value="">Todos os modelos</option>`;
     const modelos = [
       ...new Set(DB.erros.filter((e) => !m || e.marca === m).map((e) => e.modelo)),
     ].sort();
@@ -102,72 +109,66 @@ function renderizarErros() {
     return;
   }
 
-  container.innerHTML = filtrados
-    .map(
-      (e) => `
-      <div class="card error-item">
-        <div class="error-header">
-          <span class="code-pill">${e.codigo}</span>
-          <span class="meta">${e.marca} • ${e.modelo}</span>
-        </div>
-        <h3>${e.descricao}</h3>
-        <p class="meta" style="margin-top:4px;">Causa provável: ${e.causa}</p>
-        <ol class="steps">
-          ${e.acoes.map((a) => `<li>${a}</li>`).join("")}
-        </ol>
-      </div>`
-    )
-    .join("");
+  container.innerHTML = filtrados.map((e) => `
+    <div class="card error-item">
+      <div class="error-header">
+        <span class="code-pill">${e.codigo}</span>
+        <span class="meta">${e.marca} • ${e.modelo}</span>
+      </div>
+      <h3>${e.descricao}</h3>
+      <p class="meta" style="margin-top:6px;">Causa provável: ${e.causa}</p>
+      <ol class="steps">${e.acoes.map((a) => `<li>${a}</li>`).join("")}</ol>
+    </div>`).join("");
 }
 
 function renderizarFTD() {
   const busca = document.getElementById("input-ftd-busca").value.trim().toLowerCase();
   const container = document.getElementById("lista-ftd");
-  const filtrados = DB.ftd.filter(
-    (f) =>
-      !busca ||
-      f.marca.toLowerCase().includes(busca) ||
-      f.modelo.toLowerCase().includes(busca) ||
-      f.gas.toLowerCase().includes(busca) ||
-      f.tipo.toLowerCase().includes(busca)
+  const filtrados = DB.ftd.filter((f) =>
+    !busca ||
+    f.marca.toLowerCase().includes(busca) ||
+    f.modelo.toLowerCase().includes(busca) ||
+    f.gas.toLowerCase().includes(busca) ||
+    f.tipo.toLowerCase().includes(busca)
   );
 
-  container.innerHTML = filtrados
-    .map(
-      (f) => `
-      <div class="card">
-        <div class="error-header">
-          <strong>${f.marca} — ${f.modelo}</strong>
-          <span class="code-pill">${f.gas}</span>
-        </div>
-        <p class="meta">Tipo: ${f.tipo} • Capacidade: ${f.capacidade}</p>
-        <p style="font-size:0.88rem; margin-top:6px;"><strong>Pressão / Referência:</strong> ${f.referencia}</p>
-        <p style="font-size:0.88rem; margin-top:4px;"><strong>Notas de Campo:</strong> ${f.notas}</p>
-      </div>`
-    )
-    .join("");
+  if (!filtrados.length) {
+    container.innerHTML = `<div class="card"><p class="hint">Nenhuma ficha encontrada para essa pesquisa.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = filtrados.map((f) => `
+    <div class="card">
+      <div class="error-header">
+        <strong>${f.marca} — ${f.modelo}</strong>
+        <span class="code-pill">${f.gas}</span>
+      </div>
+      <p class="meta">Tipo: ${f.tipo} • Capacidade: ${f.capacidade}</p>
+      <p style="font-size:13px; margin-top:8px;"><strong>Pressão / Referência:</strong> ${f.referencia}</p>
+      <p style="font-size:13px; margin-top:6px;"><strong>Notas de Campo:</strong> ${f.notas}</p>
+    </div>`).join("");
 }
 
 function renderizarChecklist() {
   const tipo = document.getElementById("select-checklist-tipo").value;
   const itens = DB.checklists[tipo] || [];
-  const salvos = JSON.parse(localStorage.getItem("lyrya_chk_" + tipo) || "{}");
+  let salvos = {};
+  try { salvos = JSON.parse(localStorage.getItem("lyrya_chk_" + tipo) || "{}"); }
+  catch (_) { salvos = {}; }
   const container = document.getElementById("lista-checklist");
 
-  container.innerHTML = itens
-    .map((texto, idx) => {
-      const done = Boolean(salvos[idx]);
-      return `
-        <label class="check-row ${done ? "done" : ""}">
-          <input type="checkbox" data-idx="${idx}" ${done ? "checked" : ""} />
-          <span>${texto}</span>
-        </label>`;
-    })
-    .join("");
+  container.innerHTML = itens.map((texto, idx) => {
+    const done = Boolean(salvos[idx]);
+    return `
+      <label class="check-row ${done ? "done" : ""}">
+        <input type="checkbox" data-idx="${idx}" ${done ? "checked" : ""} />
+        <span>${texto}</span>
+      </label>`;
+  }).join("");
 
   const atualizarProgresso = () => {
     const total = itens.length || 1;
-    const feitos = Object.values(salvos).filter(Boolean).length;
+    const feitos = itens.filter((_, idx) => Boolean(salvos[idx])).length;
     const pct = Math.round((feitos / total) * 100);
     document.getElementById("checklist-progress-bar").style.width = pct + "%";
     document.getElementById("checklist-progress-text").textContent = `${pct}% concluído (${feitos}/${itens.length})`;
@@ -181,7 +182,6 @@ function renderizarChecklist() {
       atualizarProgresso();
     });
   });
-
   atualizarProgresso();
 }
 
@@ -198,10 +198,7 @@ function iniciarChat() {
     box.scrollTop = box.scrollHeight;
   }
 
-  addMsg(
-    "Oi! Eu sou a Lyrya 👋 Estou rodando leve, direto na raiz do seu app. Pode mandar um código com a marca (ex: 'CH05 LG' ou 'E1 Midea') ou pedir um checklist!",
-    "lyrya"
-  );
+  addMsg("Olá! Eu sou a LYRYA. Posso consultar os códigos e as fichas que estão disponíveis nesta versão. Envie a marca e o código do equipamento.", "lyrya");
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -211,22 +208,18 @@ function iniciarChat() {
     input.value = "";
 
     const q = texto.toLowerCase();
-    const erroMatch = DB.erros.find(
-      (item) => q.includes(item.codigo.toLowerCase()) && (q.includes(item.marca.toLowerCase()) || !DB.erros.some((x) => x.codigo.toLowerCase() === item.codigo.toLowerCase() && x.marca !== item.marca))
+    const erroMatch = DB.erros.find((item) =>
+      q.includes(item.codigo.toLowerCase()) &&
+      (q.includes(item.marca.toLowerCase()) ||
+      !DB.erros.some((x) => x.codigo.toLowerCase() === item.codigo.toLowerCase() && x.marca !== item.marca))
     );
 
     if (erroMatch) {
-      addMsg(
-        `[${erroMatch.marca} - ${erroMatch.modelo}] Código ${erroMatch.codigo}: ${erroMatch.descricao}. Causa provável: ${erroMatch.causa}. Primeiro passo: ${erroMatch.acoes[0]}`,
-        "lyrya"
-      );
+      addMsg(`[${erroMatch.marca} - ${erroMatch.modelo}] Código ${erroMatch.codigo}: ${erroMatch.descricao}. Causa provável: ${erroMatch.causa}. Primeiro passo: ${erroMatch.acoes[0]}`, "lyrya");
     } else if (q.includes("checklist")) {
-      addMsg("Abri a aba Checklist pra você acompanhar item por item. É só tocar em 'Checklist' lá em cima!", "lyrya");
+      addMsg("Use a aba Checklist na barra de navegação para acompanhar o procedimento item por item.", "lyrya");
     } else {
-      addMsg(
-        "Não achei esse código exato aqui na base local. Me diz a marca e o código (ex: 'CH05 LG' ou 'E1 Midea') ou adiciona ele direto no arquivo dados.json!",
-        "lyrya"
-      );
+      addMsg("Ainda não encontrei essa informação na base local. Informe fabricante e código exato ou consulte as abas Códigos de erro e Fichas técnicas.", "lyrya");
     }
   });
 }

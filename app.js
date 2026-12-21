@@ -1,8 +1,18 @@
 let DB = { erros: [], ftd: [], checklists: {} };
 
+function escapeHTML(valor) {
+  return String(valor ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function init() {
   registrarServiceWorker();
   configurarAbas();
+  configurarEventosFixos();
   await carregarDados();
   preencherFiltros();
   renderizarErros();
@@ -39,20 +49,88 @@ async function carregarDados() {
   try {
     const res = await fetch("./dados.json", { cache: "no-store" });
     if (!res.ok) throw new Error("Falha ao ler dados.json");
-    DB = await res.json();
+    const data = await res.json();
+
+    DB = {
+      erros: Array.isArray(data?.erros) ? data.erros : [],
+      ftd: Array.isArray(data?.ftd) ? data.ftd : [],
+      checklists: data?.checklists && typeof data.checklists === "object" ? data.checklists : {},
+    };
   } catch (err) {
     const lista = document.getElementById("lista-erros");
-    if (lista) lista.innerHTML =
-      `<div class="card"><p class="hint">Não foi possível carregar a base local (dados.json). Verifique se o arquivo está na raiz do repositório.</p></div>`;
+    if (lista) {
+      lista.innerHTML =
+        `<div class="card"><p class="hint">Não foi possível carregar a base local (dados.json). Verifique se o arquivo está na raiz do repositório.</p></div>`;
+    }
+  }
+}
+
+function configurarEventosFixos() {
+  const selectMarca = document.getElementById("select-marca");
+  const selectModelo = document.getElementById("select-modelo");
+  const inputCodigo = document.getElementById("input-codigo");
+  const inputFtd = document.getElementById("input-ftd-busca");
+  const selectChecklist = document.getElementById("select-checklist-tipo");
+  const btnReset = document.getElementById("btn-reset-checklist");
+
+  selectMarca?.addEventListener("change", () => {
+    atualizarModelos();
+    renderizarErros();
+  });
+  selectModelo?.addEventListener("change", renderizarErros);
+  inputCodigo?.addEventListener("input", renderizarErros);
+  inputFtd?.addEventListener("input", renderizarFTD);
+  selectChecklist?.addEventListener("change", renderizarChecklist);
+
+  btnReset?.addEventListener("click", () => {
+    const tipo = selectChecklist?.value;
+    if (!tipo) return;
+    localStorage.removeItem("lyrya_chk_" + tipo);
+    renderizarChecklist();
+  });
+}
+
+function atualizarModelos() {
+  const selectMarca = document.getElementById("select-marca");
+  const selectModelo = document.getElementById("select-modelo");
+  if (!selectMarca || !selectModelo) return;
+
+  const marcaSelecionada = selectMarca.value;
+  const modeloAnterior = selectModelo.value;
+
+  selectModelo.innerHTML = `<option value="">Todos os modelos</option>`;
+  const modelos = [
+    ...new Set(
+      DB.erros
+        .filter((e) => !marcaSelecionada || e.marca === marcaSelecionada)
+        .map((e) => e.modelo)
+        .filter(Boolean)
+    ),
+  ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+  modelos.forEach((mod) => {
+    const opt = document.createElement("option");
+    opt.value = mod;
+    opt.textContent = mod;
+    selectModelo.appendChild(opt);
+  });
+
+  if (modelos.includes(modeloAnterior)) {
+    selectModelo.value = modeloAnterior;
   }
 }
 
 function preencherFiltros() {
   const selectMarca = document.getElementById("select-marca");
-  const selectModelo = document.getElementById("select-modelo");
-  const inputCodigo = document.getElementById("input-codigo");
+  if (!selectMarca) return;
 
-  const marcas = [...new Set(DB.erros.map((e) => e.marca))].sort();
+  const valorAtual = selectMarca.value;
+  selectMarca.innerHTML = `<option value="">Todas as marcas</option>`;
+
+  const marcas = [...new Set(DB.erros.map((e) => e.marca).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "pt-BR")
+  );
+
   marcas.forEach((m) => {
     const opt = document.createElement("option");
     opt.value = m;
@@ -60,47 +138,29 @@ function preencherFiltros() {
     selectMarca.appendChild(opt);
   });
 
-  function atualizarModelos() {
-    const m = selectMarca.value;
-    selectModelo.innerHTML = `<option value="">Todos os modelos</option>`;
-    const modelos = [
-      ...new Set(DB.erros.filter((e) => !m || e.marca === m).map((e) => e.modelo)),
-    ].sort();
-    modelos.forEach((mod) => {
-      const opt = document.createElement("option");
-      opt.value = mod;
-      opt.textContent = mod;
-      selectModelo.appendChild(opt);
-    });
+  if (marcas.includes(valorAtual)) {
+    selectMarca.value = valorAtual;
   }
-
-  selectMarca.addEventListener("change", () => {
-    atualizarModelos();
-    renderizarErros();
-  });
-  selectModelo.addEventListener("change", renderizarErros);
-  inputCodigo.addEventListener("input", renderizarErros);
-  document.getElementById("input-ftd-busca").addEventListener("input", renderizarFTD);
-  document.getElementById("select-checklist-tipo").addEventListener("change", renderizarChecklist);
-  document.getElementById("btn-reset-checklist").addEventListener("click", () => {
-    const tipo = document.getElementById("select-checklist-tipo").value;
-    localStorage.removeItem("lyrya_chk_" + tipo);
-    renderizarChecklist();
-  });
 
   atualizarModelos();
 }
 
 function renderizarErros() {
-  const marca = document.getElementById("select-marca").value;
-  const modelo = document.getElementById("select-modelo").value;
-  const codigo = document.getElementById("input-codigo").value.trim().toLowerCase();
   const container = document.getElementById("lista-erros");
+  if (!container) return;
+
+  const marca = document.getElementById("select-marca")?.value || "";
+  const modelo = document.getElementById("select-modelo")?.value || "";
+  const codigo = (document.getElementById("input-codigo")?.value || "").trim().toLowerCase();
 
   const filtrados = DB.erros.filter((e) => {
     if (marca && e.marca !== marca) return false;
     if (modelo && e.modelo !== modelo) return false;
-    if (codigo && !e.codigo.toLowerCase().includes(codigo) && !e.descricao.toLowerCase().includes(codigo)) return false;
+    if (codigo) {
+      const matchCod = String(e.codigo || "").toLowerCase().includes(codigo);
+      const matchDesc = String(e.descricao || "").toLowerCase().includes(codigo);
+      if (!matchCod && !matchDesc) return false;
+    }
     return true;
   });
 
@@ -109,27 +169,35 @@ function renderizarErros() {
     return;
   }
 
-  container.innerHTML = filtrados.map((e) => `
-    <div class="card error-item">
-      <div class="error-header">
-        <span class="code-pill">${e.codigo}</span>
-        <span class="meta">${e.marca} • ${e.modelo}</span>
-      </div>
-      <h3>${e.descricao}</h3>
-      <p class="meta" style="margin-top:6px;">Causa provável: ${e.causa}</p>
-      <ol class="steps">${e.acoes.map((a) => `<li>${a}</li>`).join("")}</ol>
-    </div>`).join("");
+  container.innerHTML = filtrados
+    .map((e) => {
+      const acoes = Array.isArray(e.acoes) ? e.acoes : [];
+      return `
+        <div class="card error-item">
+          <div class="error-header">
+            <span class="code-pill">${escapeHTML(e.codigo)}</span>
+            <span class="meta">${escapeHTML(e.marca)} • ${escapeHTML(e.modelo)}</span>
+          </div>
+          <h3>${escapeHTML(e.descricao)}</h3>
+          <p class="meta" style="margin-top:6px;">Causa provável: ${escapeHTML(e.causa)}</p>
+          <ol class="steps">${acoes.map((a) => `<li>${escapeHTML(a)}</li>`).join("")}</ol>
+        </div>`;
+    })
+    .join("");
 }
 
 function renderizarFTD() {
-  const busca = document.getElementById("input-ftd-busca").value.trim().toLowerCase();
   const container = document.getElementById("lista-ftd");
-  const filtrados = DB.ftd.filter((f) =>
-    !busca ||
-    f.marca.toLowerCase().includes(busca) ||
-    f.modelo.toLowerCase().includes(busca) ||
-    f.gas.toLowerCase().includes(busca) ||
-    f.tipo.toLowerCase().includes(busca)
+  if (!container) return;
+
+  const busca = (document.getElementById("input-ftd-busca")?.value || "").trim().toLowerCase();
+  const filtrados = DB.ftd.filter(
+    (f) =>
+      !busca ||
+      String(f.marca || "").toLowerCase().includes(busca) ||
+      String(f.modelo || "").toLowerCase().includes(busca) ||
+      String(f.gas || "").toLowerCase().includes(busca) ||
+      String(f.tipo || "").toLowerCase().includes(busca)
   );
 
   if (!filtrados.length) {
@@ -137,51 +205,71 @@ function renderizarFTD() {
     return;
   }
 
-  container.innerHTML = filtrados.map((f) => `
-    <div class="card">
-      <div class="error-header">
-        <strong>${f.marca} — ${f.modelo}</strong>
-        <span class="code-pill">${f.gas}</span>
-      </div>
-      <p class="meta">Tipo: ${f.tipo} • Capacidade: ${f.capacidade}</p>
-      <p style="font-size:13px; margin-top:8px;"><strong>Pressão / Referência:</strong> ${f.referencia}</p>
-      <p style="font-size:13px; margin-top:6px;"><strong>Notas de Campo:</strong> ${f.notas}</p>
-    </div>`).join("");
+  container.innerHTML = filtrados
+    .map(
+      (f) => `
+      <div class="card">
+        <div class="error-header">
+          <strong>${escapeHTML(f.marca)} — ${escapeHTML(f.modelo)}</strong>
+          <span class="code-pill">${escapeHTML(f.gas)}</span>
+        </div>
+        <p class="meta">Tipo: ${escapeHTML(f.tipo)} • Capacidade: ${escapeHTML(f.capacidade)}</p>
+        <p style="font-size:13px; margin-top:8px;"><strong>Pressão / Referência:</strong> ${escapeHTML(f.referencia)}</p>
+        <p style="font-size:13px; margin-top:6px;"><strong>Notas de Campo:</strong> ${escapeHTML(f.notas)}</p>
+      </div>`
+    )
+    .join("");
 }
 
 function renderizarChecklist() {
-  const tipo = document.getElementById("select-checklist-tipo").value;
-  const itens = DB.checklists[tipo] || [];
-  let salvos = {};
-  try { salvos = JSON.parse(localStorage.getItem("lyrya_chk_" + tipo) || "{}"); }
-  catch (_) { salvos = {}; }
+  const tipo = document.getElementById("select-checklist-tipo")?.value || "";
   const container = document.getElementById("lista-checklist");
+  const bar = document.getElementById("checklist-progress-bar");
+  const text = document.getElementById("checklist-progress-text");
+  if (!container) return;
 
-  container.innerHTML = itens.map((texto, idx) => {
-    const done = Boolean(salvos[idx]);
-    return `
-      <label class="check-row ${done ? "done" : ""}">
-        <input type="checkbox" data-idx="${idx}" ${done ? "checked" : ""} />
-        <span>${texto}</span>
-      </label>`;
-  }).join("");
+  const itens = Array.isArray(DB.checklists[tipo]) ? DB.checklists[tipo] : [];
+  if (!itens.length) {
+    container.innerHTML = `<div class="card"><p class="hint">Nenhum item de checklist cadastrado para este tipo.</p></div>`;
+    if (bar) bar.style.width = "0%";
+    if (text) text.textContent = "0% concluído (0/0)";
+    return;
+  }
+
+  let salvos = {};
+  try {
+    salvos = JSON.parse(localStorage.getItem("lyrya_chk_" + tipo) || "{}");
+  } catch (_) {
+    salvos = {};
+  }
+
+  container.innerHTML = itens
+    .map((texto, idx) => {
+      const done = Boolean(salvos[idx]);
+      return `
+        <label class="check-row ${done ? "done" : ""}">
+          <input type="checkbox" data-idx="${idx}" ${done ? "checked" : ""} />
+          <span>${escapeHTML(texto)}</span>
+        </label>`;
+    })
+    .join("");
 
   const atualizarProgresso = () => {
-    const total = itens.length || 1;
     const feitos = itens.filter((_, idx) => Boolean(salvos[idx])).length;
-    const pct = Math.round((feitos / total) * 100);
-    document.getElementById("checklist-progress-bar").style.width = pct + "%";
-    document.getElementById("checklist-progress-text").textContent = `${pct}% concluído (${feitos}/${itens.length})`;
+    const pct = Math.round((feitos / itens.length) * 100);
+    if (bar) bar.style.width = pct + "%";
+    if (text) text.textContent = `${pct}% concluído (${feitos}/${itens.length})`;
   };
 
   container.querySelectorAll("input[type='checkbox']").forEach((chk) => {
     chk.addEventListener("change", () => {
       salvos[chk.dataset.idx] = chk.checked;
       localStorage.setItem("lyrya_chk_" + tipo, JSON.stringify(salvos));
-      chk.closest(".check-row").classList.toggle("done", chk.checked);
+      chk.closest(".check-row")?.classList.toggle("done", chk.checked);
       atualizarProgresso();
     });
   });
+
   atualizarProgresso();
 }
 
@@ -189,6 +277,7 @@ function iniciarChat() {
   const box = document.getElementById("chat-messages");
   const form = document.getElementById("chat-form");
   const input = document.getElementById("chat-input");
+  if (!box || !form || !input) return;
 
   function addMsg(texto, autor) {
     const div = document.createElement("div");
@@ -198,7 +287,10 @@ function iniciarChat() {
     box.scrollTop = box.scrollHeight;
   }
 
-  addMsg("Olá! Eu sou a LYRYA. Posso consultar os códigos e as fichas que estão disponíveis nesta versão. Envie a marca e o código do equipamento.", "lyrya");
+  addMsg(
+    "Olá! Eu sou a LYRYA. Posso consultar os códigos e as fichas que estão disponíveis nesta versão. Envie a marca e o código do equipamento.",
+    "lyrya"
+  );
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -208,18 +300,33 @@ function iniciarChat() {
     input.value = "";
 
     const q = texto.toLowerCase();
-    const erroMatch = DB.erros.find((item) =>
-      q.includes(item.codigo.toLowerCase()) &&
-      (q.includes(item.marca.toLowerCase()) ||
-      !DB.erros.some((x) => x.codigo.toLowerCase() === item.codigo.toLowerCase() && x.marca !== item.marca))
-    );
+    const matches = DB.erros.filter((item) => {
+      const cod = String(item.codigo || "").toLowerCase();
+      const marca = String(item.marca || "").toLowerCase();
+      const modelo = String(item.modelo || "").toLowerCase();
+      const hasCod = cod && q.includes(cod);
+      const hasMarca = marca && q.includes(marca);
+      const hasModelo = modelo && q.includes(modelo);
+      return hasCod && (hasMarca || hasModelo || DB.erros.filter((x) => String(x.codigo || "").toLowerCase() === cod).length === 1);
+    });
 
-    if (erroMatch) {
-      addMsg(`[${erroMatch.marca} - ${erroMatch.modelo}] Código ${erroMatch.codigo}: ${erroMatch.descricao}. Causa provável: ${erroMatch.causa}. Primeiro passo: ${erroMatch.acoes[0]}`, "lyrya");
+    if (matches.length === 1) {
+      const erro = matches[0];
+      const primeiroPasso = Array.isArray(erro.acoes) && erro.acoes[0] ? erro.acoes[0] : "Consulte o manual do fabricante.";
+      addMsg(
+        `[${erro.marca} - ${erro.modelo}] Código ${erro.codigo}: ${erro.descricao}. Causa provável: ${erro.causa}. Primeiro passo: ${primeiroPasso}`,
+        "lyrya"
+      );
+    } else if (matches.length > 1) {
+      const resumo = matches.slice(0, 4).map((m) => `${m.marca} ${m.modelo} (${m.codigo})`).join("; ");
+      addMsg(`Encontrei mais de um equipamento para esse código: ${resumo}. Informe a marca ou modelo exato.`, "lyrya");
     } else if (q.includes("checklist")) {
       addMsg("Use a aba Checklist na barra de navegação para acompanhar o procedimento item por item.", "lyrya");
     } else {
-      addMsg("Ainda não encontrei essa informação na base local. Informe fabricante e código exato ou consulte as abas Códigos de erro e Fichas técnicas.", "lyrya");
+      addMsg(
+        "Ainda não encontrei essa informação na base local. Informe fabricante e código exato ou consulte as abas Códigos de erro e Fichas técnicas.",
+        "lyrya"
+      );
     }
   });
 }

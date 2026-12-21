@@ -46,6 +46,54 @@
         "Conferir ordem dos cabos nos bornes 1(N), 2(L) e 3(S).",
         "Medir tensão entre N e S para validar pulso de comunicação."
       ]
+    },
+    {
+      "marca": "Samsung",
+      "modelo": "WindFree / RAC Inverter",
+      "codigo": "E202 / C202",
+      "descricao": "Erro de comunicação entre unidades interna e externa",
+      "causa": "Fiação de comunicação F1/F2 com mau contato, emenda/interrupção, polaridade incorreta ou falha de PCB",
+      "acoes": [
+        "Desenergizar o sistema por pelo menos 15 minutos e conferir os bornes F1 e F2 nas duas unidades.",
+        "Testar continuidade/isolação dos cabos F1 e F2 (sem emendas ou passagem por bomba de dreno).",
+        "Medir tensão DC em F1/F2 conforme o diagrama do modelo e inspecionar LEDs da placa externa."
+      ]
+    },
+    {
+      "marca": "Fujitsu",
+      "modelo": "Airstage Split Inverter",
+      "codigo": "E:11 / 11",
+      "descricao": "Erro de comunicação serial entre unidades interna e externa",
+      "causa": "Cabo serial, terminais oxidados, alimentação/aterramento deficientes ou incompatibilidade entre placas",
+      "acoes": [
+        "Desligar a alimentação por tempo suficiente para descarga dos capacitores e retestar.",
+        "Conferir terminais, emendas, aterramento e sequência de ligação no diagrama do modelo.",
+        "Confirmar compatibilidade entre evaporadora e condensadora antes de suspeitar de PCB."
+      ]
+    },
+    {
+      "marca": "Elgin",
+      "modelo": "Eco Inverter II / III (HJ)",
+      "codigo": "E5 / 5E",
+      "descricao": "Falha de comunicação entre unidades interna e externa (não aplicar direto em Eco Dream)",
+      "causa": "Interligação com mau contato, ruído/queda de tensão ou falha de comunicação nas placas",
+      "acoes": [
+        "Confirmar a família/modelo na etiqueta antes do diagnóstico (em Eco Dream, E5 indica sensor de sucção).",
+        "Desenergizar com segurança, inspecionar bornes e testar continuidade do cabo de comunicação.",
+        "Medir alimentação da rede e conferir estado visual das placas eletrônicas."
+      ]
+    },
+    {
+      "marca": "Hitachi",
+      "modelo": "Inverter Speed Series (Split / Comercial)",
+      "codigo": "46",
+      "descricao": "Falha de comunicação entre placa de controle e placa driver/IPM",
+      "causa": "Cabo entre placas solto ou danificado, falha na placa driver/IPM ou falha na placa de controle",
+      "acoes": [
+        "Desenergizar e reconectar o chicote de comunicação entre placa de controle e placa driver.",
+        "Inspecionar continuidade do cabo e LEDs de falha da placa driver conforme o manual do modelo.",
+        "Avaliar substituição do chicote ou da placa afetada após validar alimentação."
+      ]
     }
   ],
   "ftd": [
@@ -66,6 +114,42 @@
       "gas": "R410A",
       "referencia": "Recarga exclusivamente em fase líquida e por massa (gramas).",
       "notas": "Confirmar drenagem e nível da bomba de condensado em modelos K7."
+    },
+    {
+      "marca": "Samsung",
+      "modelo": "WindFree / RAC Inverter",
+      "tipo": "Split Hi-Wall",
+      "capacidade": "9.000 a 24.000 BTUs",
+      "gas": "Conforme etiqueta do modelo (R410A / R32)",
+      "referencia": "Conferir carga nominal na etiqueta externa e polaridade F1/F2 no diagrama elétrico.",
+      "notas": "Usar cabo blindado/especificado sem emendas e executar vácuo medido antes da carga."
+    },
+    {
+      "marca": "Fujitsu",
+      "modelo": "Airstage Split Inverter",
+      "tipo": "Split Hi-Wall / Cassete (K7)",
+      "capacidade": "9.000 a 48.000 BTUs",
+      "gas": "Conforme etiqueta do modelo (R410A / R32)",
+      "referencia": "Validar modelo exato de evaporadora e condensadora para compatibilidade e carga por massa.",
+      "notas": "Registrar piscadas de Operation/Timer e conferir aterramento antes de intervenções em placa."
+    },
+    {
+      "marca": "Elgin",
+      "modelo": "Eco Inverter II / III",
+      "tipo": "Split Hi-Wall",
+      "capacidade": "9.000 a 30.000 BTUs",
+      "gas": "Conforme etiqueta do modelo (R410A / R32)",
+      "referencia": "Separar tabela por família (HJ vs. HI/Eco Dream) para evitar troca de código.",
+      "notas": "Validar estanqueidade, vácuo e carga por balança; checar drenagem na partida."
+    },
+    {
+      "marca": "Hitachi",
+      "modelo": "Inverter Speed Series",
+      "tipo": "Cassete (K7) / Piso-Teto",
+      "capacidade": "24.000 a 60.000 BTUs",
+      "gas": "Conforme etiqueta do modelo (R410A / R32)",
+      "referencia": "Conferir carga nominal, limite de tubulação e necessidade de fluido adicional na etiqueta.",
+      "notas": "Inspecionar bomba de dreno, chicotes internos e leitura de superaquecimento em regime."
     }
   ],
   "checklists": {

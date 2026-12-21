@@ -9,6 +9,22 @@ function escapeHTML(valor) {
     .replace(/'/g, "&#39;");
 }
 
+function normalizarTexto(valor) {
+  return String(valor ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function contemTermoExato(texto, termo) {
+  const t = normalizarTexto(texto);
+  const k = normalizarTexto(termo);
+  if (!t || !k) return false;
+  const tokens = t.split(/[^a-z0-9_-]+/).filter(Boolean);
+  return tokens.includes(k);
+}
+
 async function init() {
   registrarServiceWorker();
   configurarAbas();
@@ -56,12 +72,14 @@ async function carregarDados() {
       ftd: Array.isArray(data?.ftd) ? data.ftd : [],
       checklists: data?.checklists && typeof data.checklists === "object" ? data.checklists : {},
     };
-  } catch (err) {
-    const lista = document.getElementById("lista-erros");
-    if (lista) {
-      lista.innerHTML =
-        `<div class="card"><p class="hint">Não foi possível carregar a base local (dados.json). Verifique se o arquivo está na raiz do repositório.</p></div>`;
-    }
+  } catch (_) {
+    const msgErro = `<div class="card"><p class="hint">Não foi possível carregar a base local (dados.json). Verifique se o arquivo está na raiz do repositório.</p></div>`;
+    const listaErros = document.getElementById("lista-erros");
+    const listaFtd = document.getElementById("lista-ftd");
+    const listaChecklist = document.getElementById("lista-checklist");
+    if (listaErros) listaErros.innerHTML = msgErro;
+    if (listaFtd) listaFtd.innerHTML = msgErro;
+    if (listaChecklist) listaChecklist.innerHTML = msgErro;
   }
 }
 
@@ -85,7 +103,7 @@ function configurarEventosFixos() {
   btnReset?.addEventListener("click", () => {
     const tipo = selectChecklist?.value;
     if (!tipo) return;
-    localStorage.removeItem("lyrya_chk_" + tipo);
+    localStorage.removeItem("lyrya_v1_chk_" + tipo);
     renderizarChecklist();
   });
 }
@@ -151,14 +169,14 @@ function renderizarErros() {
 
   const marca = document.getElementById("select-marca")?.value || "";
   const modelo = document.getElementById("select-modelo")?.value || "";
-  const codigo = (document.getElementById("input-codigo")?.value || "").trim().toLowerCase();
+  const codigo = normalizarTexto(document.getElementById("input-codigo")?.value || "");
 
   const filtrados = DB.erros.filter((e) => {
     if (marca && e.marca !== marca) return false;
     if (modelo && e.modelo !== modelo) return false;
     if (codigo) {
-      const matchCod = String(e.codigo || "").toLowerCase().includes(codigo);
-      const matchDesc = String(e.descricao || "").toLowerCase().includes(codigo);
+      const matchCod = normalizarTexto(e.codigo).includes(codigo);
+      const matchDesc = normalizarTexto(e.descricao).includes(codigo);
       if (!matchCod && !matchDesc) return false;
     }
     return true;
@@ -190,14 +208,14 @@ function renderizarFTD() {
   const container = document.getElementById("lista-ftd");
   if (!container) return;
 
-  const busca = (document.getElementById("input-ftd-busca")?.value || "").trim().toLowerCase();
+  const busca = normalizarTexto(document.getElementById("input-ftd-busca")?.value || "");
   const filtrados = DB.ftd.filter(
     (f) =>
       !busca ||
-      String(f.marca || "").toLowerCase().includes(busca) ||
-      String(f.modelo || "").toLowerCase().includes(busca) ||
-      String(f.gas || "").toLowerCase().includes(busca) ||
-      String(f.tipo || "").toLowerCase().includes(busca)
+      normalizarTexto(f.marca).includes(busca) ||
+      normalizarTexto(f.modelo).includes(busca) ||
+      normalizarTexto(f.gas).includes(busca) ||
+      normalizarTexto(f.tipo).includes(busca)
   );
 
   if (!filtrados.length) {
@@ -236,9 +254,10 @@ function renderizarChecklist() {
     return;
   }
 
+  const chaveStorage = "lyrya_v1_chk_" + tipo;
   let salvos = {};
   try {
-    salvos = JSON.parse(localStorage.getItem("lyrya_chk_" + tipo) || "{}");
+    salvos = JSON.parse(localStorage.getItem(chaveStorage) || "{}");
   } catch (_) {
     salvos = {};
   }
@@ -264,7 +283,7 @@ function renderizarChecklist() {
   container.querySelectorAll("input[type='checkbox']").forEach((chk) => {
     chk.addEventListener("change", () => {
       salvos[chk.dataset.idx] = chk.checked;
-      localStorage.setItem("lyrya_chk_" + tipo, JSON.stringify(salvos));
+      localStorage.setItem(chaveStorage, JSON.stringify(salvos));
       chk.closest(".check-row")?.classList.toggle("done", chk.checked);
       atualizarProgresso();
     });
@@ -277,7 +296,8 @@ function iniciarChat() {
   const box = document.getElementById("chat-messages");
   const form = document.getElementById("chat-form");
   const input = document.getElementById("chat-input");
-  if (!box || !form || !input) return;
+  if (!box || !form || !input || form.dataset.bound === "true") return;
+  form.dataset.bound = "true";
 
   function addMsg(texto, autor) {
     const div = document.createElement("div");
@@ -299,15 +319,16 @@ function iniciarChat() {
     addMsg(texto, "user");
     input.value = "";
 
-    const q = texto.toLowerCase();
+    const q = normalizarTexto(texto);
     const matches = DB.erros.filter((item) => {
-      const cod = String(item.codigo || "").toLowerCase();
-      const marca = String(item.marca || "").toLowerCase();
-      const modelo = String(item.modelo || "").toLowerCase();
-      const hasCod = cod && q.includes(cod);
+      const cod = normalizarTexto(item.codigo);
+      const marca = normalizarTexto(item.marca);
+      const modelo = normalizarTexto(item.modelo);
+      const hasCod = cod && contemTermoExato(q, cod);
       const hasMarca = marca && q.includes(marca);
       const hasModelo = modelo && q.includes(modelo);
-      return hasCod && (hasMarca || hasModelo || DB.erros.filter((x) => String(x.codigo || "").toLowerCase() === cod).length === 1);
+      const totalCod = DB.erros.filter((x) => normalizarTexto(x.codigo) === cod).length;
+      return hasCod && (hasMarca || hasModelo || totalCod === 1);
     });
 
     if (matches.length === 1) {

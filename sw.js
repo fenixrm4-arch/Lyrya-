@@ -1,4 +1,5 @@
-const CACHE_NAME = "lyrya-app-shell-v4";
+const CACHE_NAME = "lyrya-app-shell-v5";
+const CACHE_PREFIX = "lyrya-app-shell-";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,63 +11,50 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    )).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  if (!event.request.url.startsWith(self.location.origin)) return;
-
   const url = new URL(event.request.url);
-  const isDynamicData =
-    url.pathname.endsWith("/dados.json") ||
-    url.pathname.endsWith("/app.js") ||
-    url.pathname.endsWith("/index.html") ||
-    url.pathname.endsWith("/");
+  if (url.origin !== self.location.origin) return;
 
-  if (isDynamicData) {
-    // Network-first: pega a versão mais nova online e cai para o cache se estiver offline
+  const dinamico = ["/dados.json", "/app.js", "/index.html", "/"]
+    .some((sufixo) => url.pathname.endsWith(sufixo));
+
+  if (dinamico) {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request))
+      fetch(event.request).then((resposta) => {
+        if (resposta && resposta.status === 200) {
+          const copia = resposta.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
+        }
+        return resposta;
+      }).catch(() => caches.match(event.request))
     );
     return;
   }
 
-  // Cache-first para arquivos estáticos (CSS, manifest, ícones)
   event.respondWith(
-    caches.match(event.request).then(
-      (cached) =>
-        cached ||
-        fetch(event.request).then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-    )
+    caches.match(event.request).then((cacheado) => cacheado || fetch(event.request)
+      .then((resposta) => {
+        if (resposta && resposta.status === 200) {
+          const copia = resposta.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copia));
+        }
+        return resposta;
+      }))
   );
 });

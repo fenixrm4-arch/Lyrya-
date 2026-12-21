@@ -192,3 +192,31 @@ input:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* Acessibilidade para labels ocultos visualmente */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Estado offline do indicador no header */
+.status-dot.offline {
+  background: var(--orange);
+  box-shadow: 0 0 0 4px rgba(242, 138, 53, .18);
+}
+.badge.offline {
+  color: #ffd8b5;
+}
+
+/* Evita zoom automático no Safari (iOS) ao tocar nos campos */
+@media (max-width: 600px) {
+  input, select {
+    font-size: 16px;
+  }
+}

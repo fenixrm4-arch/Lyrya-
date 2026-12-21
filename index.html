@@ -20,7 +20,7 @@
         </div>
       </div>
       <div class="header-status">
-        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-dot" class="status-dot" aria-hidden="true"></span>
         <span id="status-badge" class="badge online">Pronta para uso</span>
       </div>
     </header>
@@ -58,19 +58,19 @@
         </div>
         <div class="card">
           <div class="form-grid">
-            <label>
+            <label for="select-marca">
               Fabricante
               <select id="select-marca">
                 <option value="">Todos os fabricantes</option>
               </select>
             </label>
-            <label>
+            <label for="select-modelo">
               Modelo / Linha
               <select id="select-modelo">
                 <option value="">Todos os modelos</option>
               </select>
             </label>
-            <label>
+            <label for="input-codigo">
               Código ou descrição
               <input id="input-codigo" type="search" placeholder="Ex.: CH05, E1, EC..." autocomplete="off" />
             </label>
@@ -87,7 +87,7 @@
         </div>
         <div class="card">
           <label class="search-label" for="input-ftd-busca">Pesquisar ficha técnica</label>
-          <input id="input-ftd-busca" type="search" placeholder="Marca, modelo, gás ou tipo..." />
+          <input id="input-ftd-busca" type="search" placeholder="Marca, modelo, gás ou tipo..." autocomplete="off" />
         </div>
         <div id="lista-ftd" class="stack results-list" aria-live="polite"></div>
       </section>
@@ -128,8 +128,9 @@
         <div class="card chat-box">
           <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
           <form id="chat-form" class="chat-form">
-            <input id="chat-input" type="text" placeholder="Escreva sua pergunta..." autocomplete="off" />
-            <button type="submit" class="btn-primary" aria-label="Enviar mensagem">Enviar</button>
+            <label class="sr-only" for="chat-input">Mensagem para a LYRYA</label>
+            <input id="chat-input" type="text" placeholder="Escreva sua pergunta..." autocomplete="off" required />
+            <button type="submit" class="btn-primary">Enviar</button>
           </form>
         </div>
       </section>
@@ -139,6 +140,6 @@
       </footer>
     </main>
   </div>
-  <script src="./app.js"></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

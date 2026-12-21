@@ -25,7 +25,28 @@ function contemTermoExato(texto, termo) {
   return tokens.includes(k);
 }
 
+function atualizarStatusConexao() {
+  const dot = document.getElementById("status-dot");
+  const badge = document.getElementById("status-badge");
+  const online = navigator.onLine;
+
+  if (dot) {
+    dot.classList.toggle("online", online);
+    dot.classList.toggle("offline", !online);
+  }
+
+  if (badge) {
+    badge.textContent = online ? "Online" : "Offline";
+    badge.classList.toggle("online", online);
+    badge.classList.toggle("offline", !online);
+  }
+}
+
 async function init() {
+  atualizarStatusConexao();
+  window.addEventListener("online", atualizarStatusConexao);
+  window.addEventListener("offline", atualizarStatusConexao);
+
   registrarServiceWorker();
   configurarAbas();
   configurarEventosFixos();
